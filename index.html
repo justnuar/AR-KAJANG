@@ -495,6 +495,7 @@
   let state = JSON.parse(localStorage.getItem(STORE_KEY)) || structuredClone(INIT_STATE);
   let lang = "ms", curLoc = "heritage", curYear = "2026", curRate = 5;
   let barInst = null, donutInst = null;
+
   // --- SAMBUNGAN GOOGLE SHEETS ---
   const SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbyFe9abfNZ-h1QmS6w91xkcZvTeZ4XBbaXIhruKSkSbJxW8Xoh8bgkOe_Oj8Lm-AFo1VQ/exec";
 
@@ -553,6 +554,7 @@
     document.getElementById("pinText").innerText = DATA_LOC[curLoc].pin;
     document.getElementById("arFloatPin").classList.add("show");
     state.years["2026"].scans[11] += 1;
+    sendToSheets("IMBAS_AR");
     save();
   }
 
@@ -578,6 +580,7 @@
     vibrate([40, 50, 40]);
     if (!state.stamps.includes(curLoc)) {
       state.stamps.push(curLoc);
+      sendToSheets("KUTIP_COP");
       save();
       alert(lang === "ms" ? "✅ Cop Digital berjaya direkodkan!" : "✅ Digital Stamp collected!");
     } else {
@@ -656,6 +659,7 @@
     if (document.getElementById("pinInput").value !== "1234") return alert("PIN tidak sah (Demo: 1234).");
     state.redeemed = true;
     state.years["2026"].coupons += 1;
+    sendToSheets("TEBUS_KUPON");
     save();
     closeModal("pinModal");
     document.getElementById("pinInput").value = "";
@@ -672,9 +676,10 @@
     const o = document.getElementById("originSelect").value;
     state.origins[o] = (state.origins[o] || 0) + 1;
     state.ratings.push(curRate);
+    sendToSheets("KAJI_SELIDIK", o, curRate);
     save();
     closeModal("surveyModal");
-    alert("Data pelancongan direkodkan ke Dashboard!");
+    alert("Data pelancongan direkodkan ke Dashboard & Google Sheets!");
   }
 
   function switchYear(yr, btn) {
@@ -750,7 +755,21 @@
     if (document.getElementById("pane-stats").classList.contains("active")) renderStats();
   }
 
-  renderAll();
+  // --- BACA PARAMETER ?loc= DARI KOD QR ---
+  function initFromQR() {
+    const params = new URLSearchParams(window.location.search);
+    const qrLoc = params.get("loc"); // heritage / shophouse / masjid
+    if (qrLoc && DATA_LOC[qrLoc]) {
+      curLoc = qrLoc;
+      const chipMap = { heritage: 0, shophouse: 1, masjid: 2 };
+      const chips = document.querySelectorAll(".chip");
+      chips.forEach(c => c.classList.remove("active"));
+      if (chips[chipMap[qrLoc]]) chips[chipMap[qrLoc]].classList.add("active");
+    }
+    renderAll();
+  }
+
+  initFromQR();
 </script>
 </body>
 </html>
