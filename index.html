@@ -495,6 +495,23 @@
   let state = JSON.parse(localStorage.getItem(STORE_KEY)) || structuredClone(INIT_STATE);
   let lang = "ms", curLoc = "heritage", curYear = "2026", curRate = 5;
   let barInst = null, donutInst = null;
+  // --- SAMBUNGAN GOOGLE SHEETS ---
+  const SHEETS_API_URL = "https://script.google.com/macros/s/AKfycbyFe9abfNZ-h1QmS6w91xkcZvTeZ4XBbaXIhruKSkSbJxW8Xoh8bgkOe_Oj8Lm-AFo1VQ/exec";
+
+  function sendToSheets(tindakan, asal = "-", rating = "-") {
+    if (!SHEETS_API_URL || SHEETS_API_URL.includes("TAMPAL_WEB_APP")) return;
+    fetch(SHEETS_API_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        lokasi: DATA_LOC[curLoc].ms.name,
+        tindakan: tindakan,
+        asal: asal,
+        rating: rating
+      })
+    }).catch(err => console.log("Ralat hantar data:", err));
+  }
 
   function vibrate(ms=35) { if (navigator.vibrate) navigator.vibrate(ms); }
   function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); renderAll(); }
