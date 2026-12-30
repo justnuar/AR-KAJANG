@@ -1,199 +1,739 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ms">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071a32">
-  <title>AR Kajang — Teroka bandar melalui AR</title>
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Realiti Terimbas Kajang v2 — AR Pelancongan & Perniagaan</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --navy:#071a32; --blue:#2776ed; --gold:#ffc940; --white:#fff; --muted:#b8c7da; }
-    * { box-sizing:border-box; }
-    html,body { margin:0; width:100%; min-height:100%; background:var(--navy); color:var(--white); }
-    body { min-height:100svh; overflow-x:hidden; }
-    button { border:0; color:inherit; font:inherit; cursor:pointer; }
-    .home { min-height:100svh; padding: max(18px,env(safe-area-inset-top)) 18px calc(92px + env(safe-area-inset-bottom)); background: radial-gradient(ellipse at 82% 8%,#22528a 0,transparent 36%),linear-gradient(158deg,#0b2343 0%,#071a32 54%,#061327 100%); }
-    .topbar { display:flex; align-items:center; justify-content:space-between; max-width:520px; margin:0 auto; }
-    .brand { display:flex; align-items:center; gap:10px; font-weight:850; letter-spacing:.03em; }
-    .brand-mark { width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#3789ff,#1554c0);box-shadow:0 7px 20px #1264d955;font-size:19px; }
-    .brand small { display:block; font-size:10px; color:#c3d6ed; font-weight:550; letter-spacing:.02em; margin-top:2px; }
-    .lang { border:1px solid #ffffff33;background:#ffffff0d;border-radius:999px;padding:8px 12px;font-size:12px;color:#e2edf9; }
-    .hero { max-width:520px; margin:34px auto 0; position:relative; overflow:hidden; min-height:280px; border:1px solid #ffffff1c; border-radius:28px; padding:26px 22px; background:linear-gradient(140deg,#1c4d80 0%,#123256 45%,#0a1a30 100%); box-shadow:0 24px 60px #0003; }
-    .hero:before { content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff25;border-radius:50%;right:-54px;top:-50px;box-shadow:0 0 0 22px #ffffff08,0 0 0 48px #ffffff06; }
-    .hero:after { content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,#071a32aa);pointer-events:none; }
-    .hero-copy { position:relative;z-index:1;max-width:310px; }
-    .eyebrow { display:inline-flex; align-items:center; gap:7px; border:1px solid #ffffff35; background:#081a32a8; border-radius:999px; padding:7px 10px; color:#dceaff; font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; }
-    h1 { font-size:clamp(31px,8vw,42px);line-height:1.06;letter-spacing:-.04em;margin:17px 0 10px; }
-    .hero p { color:#d1deee;line-height:1.5;margin:0;font-size:14px;max-width:285px; }
-    .primary { display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--gold);color:#10203a;font-weight:800;border-radius:999px;padding:14px 20px;margin-top:22px;box-shadow:0 9px 24px #ffc94038; }
-    .section { max-width:520px;margin:25px auto 0; }
-    .section-head { display:flex;align-items:end;justify-content:space-between;margin-bottom:12px; }
-    .section h2 { font-size:18px;margin:0;letter-spacing:-.02em; }
-    .section-head span { font-size:12px;color:#9db3cd; }
-    .filters { display:flex;gap:8px;overflow:auto;padding:2px 0 12px;scrollbar-width:none; }
-    .filters::-webkit-scrollbar { display:none; }
-    .chip { flex:0 0 auto;border:1px solid #ffffff22;background:#ffffff0b;color:#d1deee;border-radius:999px;padding:9px 13px;font-size:12px; }
-    .chip.active { color:#fff;border-color:#438cff;background:#1c61c8; }
-    .place { display:flex;gap:14px;align-items:center;padding:13px;border:1px solid #ffffff17;background:#102744;border-radius:20px;box-shadow:0 12px 32px #0002; }
-    .place-art { flex:0 0 72px;height:76px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#f1c56f,#8d5930 55%,#273953);font-size:30px; }
-    .place-copy { min-width:0;flex:1; }
-    .place-copy small { color:#91b9ef;font-size:10px;font-weight:750;letter-spacing:.1em;text-transform:uppercase; }
-    .place-copy h3 { font-size:15px;margin:4px 0 3px; }
-    .place-copy p { font-size:12px;line-height:1.35;color:#b9c9dc;margin:0; }
-    .arrow { width:34px;height:34px;border-radius:50%;background:#ffffff12;color:#fff;font-size:20px; }
-    .hint { font-size:11px;line-height:1.45;color:#93a8c2;margin:12px 3px 0; }
-    .nav { position:fixed;z-index:8;bottom:0;left:0;right:0;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#071629ee;border-top:1px solid #ffffff18;backdrop-filter:blur(18px); }
-    .nav-inner { max-width:520px;margin:auto;display:flex;justify-content:space-around;align-items:center; }
-    .nav-item { display:flex;flex-direction:column;align-items:center;gap:3px;color:#9fb1c7;font-size:10px;min-width:52px;background:transparent;padding:3px; }
-    .nav-item b { font-size:18px;font-weight:500; }
-    .nav-item.selected { color:#70a8ff; }
-    .scan { display:none;position:fixed;z-index:20;inset:0;background:#071a32; }
-    .scan.open { display:block; }
-    .scan a-scene { position:absolute;inset:0;width:100%;height:100%; }
-    .scan-top { position:absolute;z-index:3;inset:max(14px,env(safe-area-inset-top)) 14px auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none; }
-    .scan-top button,.scan-top .scan-state { pointer-events:auto; }
-    .round { width:42px;height:42px;border:1px solid #ffffff33;border-radius:50%;display:grid;place-items:center;background:#06162bbd;color:#fff;font-size:21px;backdrop-filter:blur(10px); }
-    .scan-state { border:1px solid #ffffff2e;border-radius:999px;background:#071a32c9;padding:10px 13px;font-size:12px;color:#e8f1fd;backdrop-filter:blur(10px); }
-    .scan-label { position:absolute;z-index:3;top:22%;left:50%;transform:translateX(-50%);white-space:nowrap;border-radius:999px;padding:9px 13px;background:#071a32c9;border:1px solid #ffffff2e;font-size:11px;color:#fff;letter-spacing:.06em; }
-    .reticle { position:absolute;z-index:2;left:50%;top:48%;width:min(58vw,235px);height:min(58vw,235px);transform:translate(-50%,-50%);pointer-events:none;opacity:.8; }
-    .reticle i { position:absolute;width:26px;height:26px;border-color:white;border-style:solid;filter:drop-shadow(0 2px 6px #0008); }
-    .reticle i:nth-child(1){left:0;top:0;border-width:3px 0 0 3px;border-radius:9px 0 0 0}.reticle i:nth-child(2){right:0;top:0;border-width:3px 3px 0 0;border-radius:0 9px 0 0}.reticle i:nth-child(3){left:0;bottom:0;border-width:0 0 3px 3px;border-radius:0 0 0 9px}.reticle i:nth-child(4){right:0;bottom:0;border-width:0 3px 3px 0;border-radius:0 0 9px 0}
-    .scan-sheet { position:absolute;z-index:4;left:12px;right:12px;bottom:max(14px,env(safe-area-inset-bottom));max-width:520px;margin:auto;border:1px solid #ffffff30;border-radius:22px;background:#f8fafc;color:#0b1d34;padding:15px 16px 14px;box-shadow:0 18px 50px #0006; }
-    .sheet-kicker { display:flex;align-items:center;gap:7px;color:#2367c3;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em; }
-    .sheet-title { margin:6px 0 4px;font-size:19px;letter-spacing:-.03em; }
-    .sheet-copy { font-size:12px;line-height:1.45;color:#526176;margin:0; }
-    .sheet-fact { display:none;margin-top:10px;padding:9px 11px;border-radius:13px;background:#fff4d5;color:#4b3a12;font-size:11px;line-height:1.45; }
-    .scan-sheet.expanded .sheet-fact { display:block; }
-    .sheet-actions { display:flex;gap:9px;margin-top:12px; }
-    .sheet-actions button { min-height:42px;border-radius:13px;padding:0 14px;font-size:12px;font-weight:800; }
-    .details-btn { flex:1;background:#e8eef7;color:#16345b; }
-    .scan-btn { flex:1.2;background:var(--blue);color:#fff; }
-    .scan-btn:disabled { opacity:.7; }
-    .permission-note { color:#66778d;font-size:10px;text-align:center;margin:9px 0 0; }
-    @media (min-width:700px) { .home { padding-top:24px; }.hero {margin-top:28px;}.scan-sheet{bottom:22px}.reticle{top:48%} }
+    :root {
+      --navy: #0b2545;
+      --navy-light: #133c6e;
+      --gold: #e0a426;
+      --gold-soft: #fef3c7;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #10b981;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 92px; overflow-x: hidden; }
+
+    /* Top App Bar */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #fff;
+      padding: 14px 16px 18px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 8px 24px rgba(11, 37, 69, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-row { display: flex; justify-content: space-between; align-items: center; }
+    .brand h1 { font-size: 1.02rem; font-weight: 800; letter-spacing: 0.4px; }
+    .brand small { font-size: 0.72rem; color: #cbd5e1; display: block; margin-top: 2px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .lang-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+    }
+    .stamp-pill {
+      background: linear-gradient(135deg, #f5b938, var(--gold));
+      color: #111;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 5px 11px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(224, 164, 38, 0.4);
+    }
+
+    /* Container */
+    .tab-pane { display: none; padding: 14px; max-width: 540px; margin: 0 auto; animation: fadeUp 0.25s ease; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Location Chips */
+    .chip-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .chip-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      background: var(--surface);
+      border: 1.5px solid #e2e8f0;
+      padding: 8px 14px;
+      border-radius: 24px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      box-shadow: 0 4px 12px rgba(11, 37, 69, 0.2);
+    }
+
+    /* AR Viewport */
+    .ar-viewport {
+      position: relative;
+      width: 100%;
+      height: 410px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #0f172a;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      margin-bottom: 14px;
+    }
+    #cameraVideo { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Simulated Era Comparison Layer */
+    .era-layer-now, .era-layer-old {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .era-layer-now {
+      background: radial-gradient(circle at 30% 20%, #1e3a8a 0%, #0f172a 75%);
+    }
+    .era-layer-old {
+      background: radial-gradient(circle at 70% 30%, #78350f 0%, #291d12 80%);
+      filter: sepia(0.85) contrast(1.1);
+      clip-path: inset(0 50% 0 0);
+      transition: clip-path 0.05s linear;
+    }
+    .era-badge {
+      position: absolute; top: 14px;
+      font-size: 0.7rem; font-weight: 800; letter-spacing: 0.5px;
+      padding: 4px 10px; border-radius: 12px;
+      background: rgba(0,0,0,0.55); color: #fff; backdrop-filter: blur(6px);
+    }
+    .era-badge.left { left: 14px; border: 1px solid var(--gold); color: var(--gold); }
+    .era-badge.right { right: 14px; border: 1px solid #38bdf8; color: #38bdf8; }
+
+    /* AR Scanner Brackets & Laser */
+    .scan-frame {
+      position: absolute; top: 44%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 210px; height: 170px;
+      pointer-events: none;
+    }
+    .corner { position: absolute; width: 24px; height: 24px; border: 3px solid var(--gold); }
+    .c-tl { top: 0; left: 0; border-right: none; border-bottom: none; border-top-left-radius: 10px; }
+    .c-tr { top: 0; right: 0; border-left: none; border-bottom: none; border-top-right-radius: 10px; }
+    .c-bl { bottom: 0; left: 0; border-right: none; border-top: none; border-bottom-left-radius: 10px; }
+    .c-br { bottom: 0; right: 0; border-left: none; border-top: none; border-bottom-right-radius: 10px; }
+    .scan-laser {
+      position: absolute; left: 6px; right: 6px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      box-shadow: 0 0 10px var(--gold);
+      animation: laserMove 2.2s infinite ease-in-out;
+    }
+    @keyframes laserMove { 0%, 100% { top: 10%; opacity: 0.4; } 50% { top: 88%; opacity: 1; } }
+
+    /* Floating AR Business Pin */
+    .ar-float-pin {
+      position: absolute; top: 54px; right: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(224, 164, 38, 0.6);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      animation: floatBob 2.5s infinite ease-in-out;
+    }
+    .ar-float-pin.show { display: flex; }
+    @keyframes floatBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    /* Before/After Slider Control */
+    .slider-wrap {
+      position: absolute; top: 52%; left: 16px; right: 16px;
+      display: none; align-items: center; gap: 8px; z-index: 15;
+    }
+    .slider-wrap.show { display: flex; }
+    .slider-wrap input[type=range] {
+      width: 100%; accent-color: var(--gold); cursor: pointer;
+    }
+
+    /* Glass Overlay Card */
+    .ar-glass-card {
+      position: absolute; bottom: 12px; left: 12px; right: 12px;
+      background: rgba(11, 37, 69, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px;
+      padding: 13px;
+      color: #fff;
+      display: none;
+      z-index: 20;
+    }
+    .ar-glass-card.show { display: block; animation: fadeUp 0.25s ease; }
+    .ar-glass-card h3 { font-size: 0.94rem; color: var(--gold); margin-bottom: 4px; }
+    .ar-glass-card p { font-size: 0.78rem; line-height: 1.42; color: #e2e8f0; }
+    .ar-btn-row { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+
+    /* Buttons & Cards */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .card-title { font-size: 0.92rem; font-weight: 800; color: var(--navy); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .btn {
+      border: none; border-radius: 12px; padding: 10px 14px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-gold { background: linear-gradient(135deg, #f5b938, var(--gold)); color: #111; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-soft { background: #e2e8f0; color: var(--text); }
+    .btn-sm { padding: 7px 11px; font-size: 0.74rem; border-radius: 10px; }
+
+    /* Business List */
+    .biz-card {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px; border-radius: 14px; background: #f8fafc; margin-bottom: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .biz-card:last-child { margin-bottom: 0; }
+    .biz-card h4 { font-size: 0.85rem; color: var(--navy); }
+    .biz-card p { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .offer-tag { display: inline-block; background: var(--gold-soft); color: #92400e; font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-top: 4px; }
+
+    /* Stamps & Coupon */
+    .stamp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .stamp-box {
+      border: 2px dashed #cbd5e1; border-radius: 16px; padding: 16px 8px;
+      text-align: center; font-size: 0.74rem; font-weight: 600; color: var(--muted);
+    }
+    .stamp-box.done { border: 2px solid var(--success); background: #ecfdf5; color: #065f46; }
+    .coupon-ticket {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px dashed var(--gold); border-radius: 16px; padding: 18px; text-align: center;
+    }
+    .coupon-code { font-size: 1.35rem; font-weight: 900; letter-spacing: 3px; color: var(--navy); margin: 8px 0; }
+
+    /* Dashboard */
+    .year-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .year-btn {
+      flex: 1; padding: 8px; border-radius: 10px; border: 1.5px solid #cbd5e1;
+      background: #fff; font-weight: 700; font-size: 0.8rem; color: var(--muted); cursor: pointer;
+    }
+    .year-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi-box {
+      background: #fff; padding: 14px; border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.05);
+      border-left: 4px solid var(--navy);
+    }
+    .kpi-box small { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+    .kpi-box strong { display: block; font-size: 1.35rem; color: var(--navy); margin-top: 3px; }
+
+    /* Floating Bottom Nav */
+    .floating-nav {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: calc(100% - 28px); max-width: 440px;
+      background: rgba(11, 37, 69, 0.94);
+      backdrop-filter: blur(12px);
+      border-radius: 28px;
+      padding: 8px 12px;
+      display: flex; justify-content: space-around;
+      box-shadow: 0 10px 28px rgba(11, 37, 69, 0.35);
+      z-index: 60;
+    }
+    .nav-item {
+      background: none; border: none; color: #94a3b8;
+      font-size: 0.72rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      cursor: pointer; padding: 6px 16px; border-radius: 20px; transition: all 0.2s;
+    }
+    .nav-item.active { background: rgba(255,255,255,0.14); color: var(--gold); }
+    .nav-item span.ic { font-size: 1.15rem; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; width: 100%; max-width: 370px; border-radius: 20px; padding: 20px; }
+    .modal-box h3 { font-size: 1rem; color: var(--navy); margin-bottom: 8px; }
+    .modal-box input, .modal-box select {
+      width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 12px;
+      margin: 8px 0 14px; font-size: 0.9rem;
+    }
+    .stars { display: flex; gap: 8px; font-size: 1.7rem; cursor: pointer; margin: 6px 0 14px; }
+    .stars span { color: #cbd5e1; }
+    .stars span.lit { color: var(--gold); }
   </style>
 </head>
 <body>
-  <main class="home" id="home">
-    <header class="topbar">
-      <div class="brand"><span class="brand-mark">✦</span><span>AR KAJANG<small>Teroka bandar dalam realiti baharu</small></span></div>
-      <button class="lang" aria-label="Tukar bahasa">BM&nbsp; | &nbsp;EN</button>
-    </header>
-    <section class="hero">
-      <div class="hero-copy">
-        <span class="eyebrow">● Cerita tempatan, pengalaman baharu</span>
-        <h1>Kenali Kajang<br>melalui AR.</h1>
-        <p>Imbas mercu tanda dan temui cerita di sebalik tempat yang anda lalui.</p>
-        <button class="primary" id="heroScan">Mula teroka <span aria-hidden="true">→</span></button>
-      </div>
-    </section>
-    <section class="section">
-      <div class="section-head"><h2>Teroka mengikut minat</h2><span>1 lokasi perintis</span></div>
-      <div class="filters" aria-label="Kategori"><button class="chip active">Sejarah</button><button class="chip">Warisan</button><button class="chip">Makanan</button><button class="chip">Komuniti</button></div>
-    </section>
-    <section class="section" style="margin-top:8px">
-      <div class="section-head"><h2>Lokasi pilihan</h2><span>Bandar Kajang</span></div>
-      <article class="place">
-        <div class="place-art" aria-hidden="true">🕌</div>
-        <div class="place-copy"><small>Sejarah · Imbas AR</small><h3>Masjid Jamek Pekan Kajang</h3><p>Jejak ringkas sejarah dan seni bina masjid.</p></div>
-        <button class="arrow" id="placeScan" aria-label="Imbas lokasi">›</button>
-      </article>
-      <p class="hint">Demo ini menggunakan kad penanda contoh MindAR. Foto Masjid Jamek perlu dikompilasi sebagai penanda sebelum imbasan bangunan sebenar boleh digunakan.</p>
-    </section>
-  </main>
-  <nav class="nav" aria-label="Navigasi utama"><div class="nav-inner"><button class="nav-item selected"><b>⌂</b>Teroka</button><button class="nav-item"><b>◇</b>Sejarah</button><button class="nav-item"><b>⌖</b>Peta</button><button class="nav-item"><b>♡</b>Simpan</button></div></nav>
 
-  <section class="scan" id="scan" aria-label="Pengimbas AR">
-    <div class="scan-top"><button class="round" id="closeScan" aria-label="Kembali">‹</button><div class="scan-state" id="status">Sedia untuk mengimbas</div><button class="round" id="flipCamera" aria-label="Tukar kamera">⟳</button></div>
-    <div class="scan-label">SEJARAH · MASJID JAMEK KAJANG</div>
-    <div class="reticle" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-    <a-scene id="arScene" embedded mindar-image="imageTargetSrc: https://cdn.jsdelivr.net/gh/hiukim/mind-ar-js@1.2.5/examples/image-tracking/assets/card-example/card.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no" color-space="sRGB" renderer="colorManagement: true, physicallyCorrectLights" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-      <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-      <a-entity mindar-image-target="targetIndex: 0" id="target">
-        <a-ring position="0 0 0.02" rotation="0 0 0" radius-inner="0.36" radius-outer="0.38" color="#ffc940"></a-ring>
-        <a-plane position="0 0.48 0.02" width="0.92" height="0.36" color="#071a32" material="opacity: 0.9; transparent: true"></a-plane>
-        <a-text value="MASJID JAMEK KAJANG\nDibina 1960-an · Dirasmikan 1971" position="-0.41 0.53 0.04" width="0.83" color="#ffffff" align="left" baseline="center" wrap-count="31"></a-text>
-      </a-entity>
-    </a-scene>
-    <div class="scan-sheet" id="sheet">
-      <div class="sheet-kicker"><span>✦</span> AR SEJARAH · KAJANG</div>
-      <h2 class="sheet-title">Masjid Jamek Pekan Kajang</h2>
-      <p class="sheet-copy">Halakan kamera ke imej penanda untuk melihat kisah tempat ini.</p>
-      <div class="sheet-fact">Masjid ini dibina pada 1960-an dan dirasmikan pada 14 Mei 1971. Rekod rasmi menyebut reka bentuknya mempunyai empat menara kecil serta dua kubah besar.</div>
-      <div class="sheet-actions"><button class="details-btn" id="details">Lihat fakta</button><button class="scan-btn" id="startCamera">Mula imbas</button></div>
-      <p class="permission-note">Kamera hanya bermula selepas anda menekan Mula imbas.</p>
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand">
+      <h1>REALITI TERIMBAS KAJANG</h1>
+      <small id="subTitle">AR Warisan • Perniagaan • Analitik</small>
     </div>
-  </section>
-  <script>
-    const home = document.querySelector('#home');
-    const scan = document.querySelector('#scan');
-    const statusText = document.querySelector('#status');
-    const scene = document.querySelector('#arScene');
-    const sheet = document.querySelector('#sheet');
-    const startButton = document.querySelector('#startCamera');
-    let mindar = scene.systems['mindar-image-system'] || null;
-    const sceneReady = scene.hasLoaded ? Promise.resolve() : new Promise(resolve => scene.addEventListener('loaded', resolve, { once: true }));
-    let cameraStarted = false;
+    <div class="top-actions">
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">BM | EN</button>
+      <div class="stamp-pill" id="headerStamps">Cop: 0/3</div>
+    </div>
+  </div>
+</header>
 
-    function openScanner() {
-      scan.classList.add('open');
-      home.setAttribute('aria-hidden', 'true');
-      document.querySelector('.nav').style.display = 'none';
-      statusText.textContent = 'Sedia untuk mengimbas';
+<!-- TAB 1: AR -->
+<section id="pane-ar" class="tab-pane active">
+  <div class="chip-scroll">
+    <button class="chip active" onclick="selectLoc('heritage', this)">🏛️ Kajang Heritage</button>
+    <button class="chip" onclick="selectLoc('shophouse', this)">🏢 Deretan Kedai 1920</button>
+    <button class="chip" onclick="selectLoc('masjid', this)">🕌 Masjid Jamek</button>
+  </div>
+
+  <div class="ar-viewport" id="arViewport">
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <div class="era-layer-now" id="layerNow">
+      <span class="era-badge right">SEKARANG (2026)</span>
+    </div>
+    <div class="era-layer-old" id="layerOld">
+      <span class="era-badge left">ARKIB DULU (1920-an)</span>
+    </div>
+
+    <div class="scan-frame" id="scanFrame">
+      <div class="corner c-tl"></div><div class="corner c-tr"></div>
+      <div class="corner c-bl"></div><div class="corner c-br"></div>
+      <div class="scan-laser"></div>
+    </div>
+
+    <div class="ar-float-pin" id="arFloatPin" onclick="scrollToBiz()">
+      <span>🍢</span><span id="pinText">Sate Kajang • 180m ↗</span>
+    </div>
+
+    <div class="slider-wrap" id="sliderWrap">
+      <span style="font-size:0.7rem;color:#fff;font-weight:700;text-shadow:0 1px 4px #000;">DULU</span>
+      <input type="range" id="eraSlider" min="0" max="100" value="50" oninput="slideEra(this.value)" />
+      <span style="font-size:0.7rem;color:#fff;font-weight:700;text-shadow:0 1px 4px #000;">KINI</span>
+    </div>
+
+    <div class="ar-glass-card" id="arCard">
+      <h3 id="arTitle">Tajuk Lokasi</h3>
+      <p id="arDesc">Penerangan...</p>
+      <div class="ar-btn-row">
+        <button class="btn btn-gold btn-sm" onclick="playAudio()">🔊 Audio</button>
+        <button class="btn btn-success btn-sm" onclick="collectStamp()">✅ +1 Cop</button>
+        <button class="btn btn-soft btn-sm" onclick="snapPostcard()">📸 Poskad</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:8px; margin-bottom:14px;">
+    <button class="btn btn-primary" style="flex:1;" onclick="triggerScan()">🔍 Imbas AR Lokasi Ini</button>
+    <button class="btn btn-soft" onclick="startCam()">📷 Kamera</button>
+  </div>
+
+  <div class="card" id="bizSection">
+    <div class="card-title">
+      <span id="bizHeading">📍 Rakan Niaga Berdekatan</span>
+      <span style="font-size:0.7rem; color:var(--muted);">AR-to-Store</span>
+    </div>
+    <div id="bizList"></div>
+  </div>
+</section>
+
+<!-- TAB 2: KUPON -->
+<section id="pane-coupon" class="tab-pane">
+  <div class="card">
+    <div class="card-title">🎟️ Pasport Jejak Warisan Kajang</div>
+    <p style="font-size:0.8rem; color:var(--muted);">Kumpul 3 cop imbasan AR untuk membuka e-Kupon diskaun di premis rakan niaga tempatan.</p>
+    <div class="stamp-grid" id="stampGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎁 e-Kupon Perniagaan Tempatan</div>
+    <div class="coupon-ticket" id="couponBox"></div>
+  </div>
+</section>
+
+<!-- TAB 3: ANALITIK -->
+<section id="pane-stats" class="tab-pane">
+  <div class="year-tabs">
+    <button class="year-btn" onclick="switchYear('2024', this)">2024</button>
+    <button class="year-btn" onclick="switchYear('2025', this)">2025</button>
+    <button class="year-btn active" onclick="switchYear('2026', this)">2026 (Terkini)</button>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-box"><small>Jumlah Imbasan AR</small><strong id="kpiScans">0</strong></div>
+    <div class="kpi-box" style="border-left-color:var(--gold);"><small>e-Kupon Ditebus</small><strong id="kpiCoupons">0</strong></div>
+    <div class="kpi-box" style="border-left-color:var(--success);"><small>Penukaran AR→Kedai</small><strong id="kpiConv">0%</strong></div>
+    <div class="kpi-box" style="border-left-color:#6366f1;"><small>Kepuasan Pelawat</small><strong id="kpiRate">0/5</strong></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Trend Pelawat Bulanan (<span id="chartYearLbl">2026</span>)</div>
+    <canvas id="barChart" height="175"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌍 Demografi Asal Pelawat</div>
+    <canvas id="donutChart" height="170"></canvas>
+  </div>
+
+  <div style="display:flex; gap:8px;">
+    <button class="btn btn-primary" style="flex:1;" onclick="exportCSV()">📥 Eksport CSV (Excel)</button>
+    <button class="btn btn-soft" onclick="resetData()">🔄 Reset</button>
+  </div>
+</section>
+
+<!-- FLOATING NAV -->
+<nav class="floating-nav">
+  <button class="nav-item active" onclick="switchTab('ar', this)"><span class="ic">📷</span><span>Imbas AR</span></button>
+  <button class="nav-item" onclick="switchTab('coupon', this)"><span class="ic">🎟️</span><span>e-Kupon</span></button>
+  <button class="nav-item" onclick="switchTab('stats', this)"><span class="ic">📊</span><span>Analitik</span></button>
+</nav>
+
+<!-- MODAL PIN PENIAGA -->
+<div class="modal-bg" id="pinModal">
+  <div class="modal-box">
+    <h3>🔐 Pengesahan Peniaga</h3>
+    <p style="font-size:0.8rem; color:var(--muted);">Masukkan PIN 4-digit premis (PIN Demo: <strong>1234</strong>).</p>
+    <input type="password" id="pinInput" maxlength="4" placeholder="••••" />
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button class="btn btn-soft" onclick="closeModal('pinModal')">Batal</button>
+      <button class="btn btn-success" onclick="verifyPin()">Sahkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL KAJI SELIDIK -->
+<div class="modal-bg" id="surveyModal">
+  <div class="modal-box">
+    <h3>📝 Maklum Balas Pantas (10 Saat)</h3>
+    <label style="font-size:0.8rem; font-weight:700;">Asal Pelawat:</label>
+    <select id="originSelect">
+      <option value="Kajang">Kajang / Hulu Langat</option>
+      <option value="Selangor">Luar Kajang (Selangor)</option>
+      <option value="Luar Selangor">Negeri Lain (Malaysia)</option>
+      <option value="Antarabangsa">Antarabangsa</option>
+    </select>
+    <label style="font-size:0.8rem; font-weight:700;">Penilaian Pengalaman AR:</label>
+    <div class="stars" id="starRow">
+      <span onclick="setRate(1)">★</span><span onclick="setRate(2)">★</span><span onclick="setRate(3)">★</span><span onclick="setRate(4)">★</span><span onclick="setRate(5)">★</span>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveSurvey()">Hantar & Rekod Data</button>
+  </div>
+</div>
+
+<canvas id="postcardCanvas" width="720" height="900" style="display:none;"></canvas>
+
+<script>
+  const DATA_LOC = {
+    heritage: {
+      ms: { name: "Kajang Heritage Centre", desc: "Pusat dokumentasi sejarah perlombongan bijih timah dan penerokaan awal Pekan Kajang sejak abad ke-19." },
+      en: { name: "Kajang Heritage Centre", desc: "Community museum documenting Kajang's 19th-century tin mining roots, early settlers, and archival photographs." },
+      pin: "Sate Kajang Hj. Samuri • 180m ↗",
+      biz: [
+        { name: "Sate Kajang Hj. Samuri", dist: "180m", offer: "Diskaun 10% Set Sate" },
+        { name: "Kedai Kopi Klasik Jalan Mendaling", dist: "90m", offer: "Kopi O Percuma (Min RM15)" }
+      ]
+    },
+    shophouse: {
+      ms: { name: "Deretan Rumah Kedai 1920-an", desc: "Seni bina Art Deco & Neoklasik kolonial yang dahulunya menempatkan kedai ubat tradisi dan pemborong getah." },
+      en: { name: "1920s Heritage Shophouses", desc: "Colonial Art Deco and Neoclassical facades that once housed traditional apothecaries and rubber merchants." },
+      pin: "Kedai Roti Tradisi • 50m ↗",
+      biz: [
+        { name: "Kedai Roti & Kek Tradisi Kajang", dist: "50m", offer: "Diskaun RM3 Pembelian" },
+        { name: "Galeri Produk IKS Hulu Langat", dist: "140m", offer: "Cenderamata Percuma" }
+      ]
+    },
+    masjid: {
+      ms: { name: "Masjid Jamek Pekan Kajang", desc: "Mercu tanda komuniti Islam terawal di tengah bandar Kajang yang menjadi pusat penyatuan masyarakat sejak era pra-merdeka." },
+      en: { name: "Masjid Jamek Pekan Kajang", desc: "One of Kajang's earliest Islamic landmarks, serving as a historic community hub since the pre-independence era." },
+      pin: "Restoran Lauk Kampung • 110m ↗",
+      biz: [
+        { name: "Restoran Nasi Kandar & Lauk Kampung", dist: "110m", offer: "Sirap Limau Percuma" },
+        { name: "Gerai Kuih Tradisional Pekan", dist: "220m", offer: "Diskaun 10% Kuih" }
+      ]
     }
-    async function startCamera() {
-      startButton.disabled = true;
-      startButton.textContent = 'Membuka kamera…';
-      statusText.textContent = 'Meminta izin kamera…';
-      try {
-        await sceneReady;
-        mindar = scene.systems['mindar-image-system'];
-        if (!mindar) throw new Error('MindAR belum bersedia');
-        await mindar.start();
-        cameraStarted = true;
-        statusText.textContent = 'Kamera aktif · Cari penanda';
-        startButton.textContent = 'Kamera aktif';
-      } catch (error) {
-        console.error(error);
-        statusText.textContent = 'Kamera gagal dibuka · Semak izin dan HTTPS';
-        startButton.disabled = false;
-        startButton.textContent = 'Cuba lagi';
-      }
+  };
+
+  const STORE_KEY = "realiti_terimbas_v2_data";
+  const INIT_STATE = {
+    stamps: [],
+    redeemed: false,
+    years: {
+      "2024": { scans: [80,95,110,105,130,150,140,165,160,180,195,210], coupons: 320 },
+      "2025": { scans: [120,140,165,155,210,245,230,275,260,295,320,350], coupons: 610 },
+      "2026": { scans: [160,195,220,215,280,330,310,360,345,400,435,480], coupons: 890 }
+    },
+    origins: { "Kajang": 440, "Selangor": 650, "Luar Selangor": 340, "Antarabangsa": 115 },
+    ratings: [5, 5, 4, 5, 5, 5, 4]
+  };
+
+  let state = JSON.parse(localStorage.getItem(STORE_KEY)) || structuredClone(INIT_STATE);
+  let lang = "ms", curLoc = "heritage", curYear = "2026", curRate = 5;
+  let barInst = null, donutInst = null;
+
+  function vibrate(ms=35) { if (navigator.vibrate) navigator.vibrate(ms); }
+  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); renderAll(); }
+
+  function toggleLang() {
+    lang = lang === "ms" ? "en" : "ms";
+    document.getElementById("langBtn").innerText = lang === "ms" ? "BM | EN" : "EN | BM";
+    document.getElementById("subTitle").innerText = lang === "ms" ? "AR Warisan • Perniagaan • Analitik" : "Heritage AR • Business • Analytics";
+    document.getElementById("bizHeading").innerText = lang === "ms" ? "📍 Rakan Niaga Berdekatan" : "📍 Nearby Partner Businesses";
+    if (document.getElementById("arCard").classList.contains("show")) updateARCardText();
+  }
+
+  function selectLoc(key, el) {
+    curLoc = key;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active");
+    document.getElementById("arCard").classList.remove("show");
+    document.getElementById("sliderWrap").classList.remove("show");
+    document.getElementById("arFloatPin").classList.remove("show");
+    renderBiz();
+  }
+
+  async function startCam() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      document.getElementById("cameraVideo").srcObject = stream;
+      document.getElementById("layerNow").style.opacity = "0.18";
+      document.getElementById("layerOld").style.opacity = "0.65";
+    } catch {
+      alert("Kamera memerlukan HTTPS. Anda tetap boleh mencuba semua fungsi menggunakan mod simulasi AR ini.");
     }
-    async function closeScanner() {
-      if (cameraStarted) {
-        try { await mindar.stop(); } catch (error) { console.warn(error); }
-        cameraStarted = false;
-      }
-      scan.classList.remove('open');
-      home.removeAttribute('aria-hidden');
-      document.querySelector('.nav').style.display = '';
-      startButton.disabled = false;
-      startButton.textContent = 'Mula imbas';
+  }
+
+  function triggerScan() {
+    vibrate(45);
+    updateARCardText();
+    document.getElementById("arCard").classList.add("show");
+    document.getElementById("sliderWrap").classList.add("show");
+    document.getElementById("pinText").innerText = DATA_LOC[curLoc].pin;
+    document.getElementById("arFloatPin").classList.add("show");
+    state.years["2026"].scans[11] += 1;
+    save();
+  }
+
+  function updateARCardText() {
+    const info = DATA_LOC[curLoc][lang];
+    document.getElementById("arTitle").innerText = info.name;
+    document.getElementById("arDesc").innerText = info.desc;
+  }
+
+  function slideEra(val) {
+    document.getElementById("layerOld").style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+  }
+
+  function playAudio() {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(DATA_LOC[curLoc][lang].desc);
+    u.lang = lang === "ms" ? "ms-MY" : "en-US";
+    window.speechSynthesis.speak(u);
+  }
+
+  function collectStamp() {
+    vibrate([40, 50, 40]);
+    if (!state.stamps.includes(curLoc)) {
+      state.stamps.push(curLoc);
+      save();
+      alert(lang === "ms" ? "✅ Cop Digital berjaya direkodkan!" : "✅ Digital Stamp collected!");
+    } else {
+      alert(lang === "ms" ? "Cop lokasi ini sudah dikutip. Pilih lokasi lain!" : "Already collected. Try another heritage site!");
     }
-    document.querySelector('#heroScan').addEventListener('click', openScanner);
-    document.querySelector('#placeScan').addEventListener('click', openScanner);
-    document.querySelector('#closeScan').addEventListener('click', closeScanner);
-    startButton.addEventListener('click', startCamera);
-    document.querySelector('#details').addEventListener('click', () => {
-      const expanded = sheet.classList.toggle('expanded');
-      document.querySelector('#details').textContent = expanded ? 'Tutup fakta' : 'Lihat fakta';
+  }
+
+  function snapPostcard() {
+    vibrate(30);
+    const cv = document.getElementById("postcardCanvas");
+    const ctx = cv.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 720, 900);
+    grad.addColorStop(0, "#0b2545"); grad.addColorStop(1, "#1e3a8a");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 720, 900);
+
+    ctx.strokeStyle = "#e0a426"; ctx.lineWidth = 14; ctx.strokeRect(30, 30, 660, 840);
+    ctx.fillStyle = "#e0a426"; ctx.font = "bold 34px sans-serif";
+    ctx.fillText("JEJAK WARISAN KAJANG • AR", 95, 115);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 46px sans-serif";
+    ctx.fillText(DATA_LOC[curLoc][lang].name, 65, 440);
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "24px sans-serif";
+    ctx.fillText("Realiti Terimbas • Tahun 2026", 65, 500);
+    ctx.fillStyle = "#10b981"; ctx.font = "bold 28px sans-serif";
+    ctx.fillText(`Cop Terkumpul: ${state.stamps.length} / 3`, 65, 810);
+
+    const a = document.createElement("a");
+    a.download = `Poskad_AR_Kajang_${curLoc}.png`;
+    a.href = cv.toDataURL("image/png");
+    a.click();
+  }
+
+  function scrollToBiz() {
+    document.getElementById("bizSection").scrollIntoView({ behavior: "smooth" });
+  }
+
+  function renderBiz() {
+    document.getElementById("bizList").innerHTML = DATA_LOC[curLoc].biz.map(b => `
+      <div class="biz-card">
+        <div>
+          <h4>${b.name}</h4>
+          <p>📍 ${b.dist}</p>
+          <span class="offer-tag">🏷️ ${b.offer}</span>
+        </div>
+        <a class="btn btn-soft btn-sm" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.name + ' Kajang')}" target="_blank">Peta ↗</a>
+      </div>
+    `).join("");
+  }
+
+  function renderCoupons() {
+    const keys = Object.keys(DATA_LOC);
+    document.getElementById("stampGrid").innerHTML = keys.map(k => {
+      const done = state.stamps.includes(k);
+      return `<div class="stamp-box ${done ? 'done' : ''}">${done ? '✅' : '⭕'}<br>${DATA_LOC[k].ms.name.split(' ')[0]}</div>`;
+    }).join("");
+
+    const box = document.getElementById("couponBox");
+    if (state.stamps.length < 3) {
+      box.innerHTML = `
+        <p style="font-size:0.84rem; color:var(--muted);">Perlukan <strong>${3 - state.stamps.length} lagi cop</strong> untuk buka e-Kupon diskaun 10%.</p>
+        <button class="btn btn-soft btn-sm" style="margin-top:10px;" onclick="unlockDemo()">⚡ Demo Juri: Buka 3 Cop</button>
+      `;
+    } else if (state.redeemed) {
+      box.innerHTML = `<strong style="color:var(--success);">✅ e-Kupon Telah Ditebus!</strong><p style="font-size:0.78rem; color:var(--muted); margin-top:4px;">Terima kasih menyokong ekonomi tempatan Kajang.</p>`;
+    } else {
+      box.innerHTML = `
+        <small style="font-weight:700; color:#92400e;">TUNJUKKAN KEPADA JURUWANG:</small>
+        <div class="coupon-code">KAJANG-AR10</div>
+        <button class="btn btn-success" onclick="openModal('pinModal')">🏪 Sahkan Tebusan (Peniaga)</button>
+      `;
+    }
+  }
+
+  function unlockDemo() { state.stamps = Object.keys(DATA_LOC); save(); }
+
+  function verifyPin() {
+    if (document.getElementById("pinInput").value !== "1234") return alert("PIN tidak sah (Demo: 1234).");
+    state.redeemed = true;
+    state.years["2026"].coupons += 1;
+    save();
+    closeModal("pinModal");
+    document.getElementById("pinInput").value = "";
+    setRate(5);
+    openModal("surveyModal");
+  }
+
+  function setRate(v) {
+    curRate = v;
+    document.querySelectorAll("#starRow span").forEach((s, i) => s.classList.toggle("lit", i < v));
+  }
+
+  function saveSurvey() {
+    const o = document.getElementById("originSelect").value;
+    state.origins[o] = (state.origins[o] || 0) + 1;
+    state.ratings.push(curRate);
+    save();
+    closeModal("surveyModal");
+    alert("Data pelancongan direkodkan ke Dashboard!");
+  }
+
+  function switchYear(yr, btn) {
+    curYear = yr;
+    document.querySelectorAll(".year-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderStats();
+  }
+
+  function renderStats() {
+    const yData = state.years[curYear];
+    const totalScans = yData.scans.reduce((a,b) => a+b, 0);
+    const conv = ((yData.coupons / totalScans) * 100).toFixed(1);
+    const avg = (state.ratings.reduce((a,b) => a+b, 0) / state.ratings.length).toFixed(1);
+
+    document.getElementById("kpiScans").innerText = totalScans.toLocaleString();
+    document.getElementById("kpiCoupons").innerText = yData.coupons.toLocaleString();
+    document.getElementById("kpiConv").innerText = conv + "%";
+    document.getElementById("kpiRate").innerText = avg + " / 5";
+    document.getElementById("chartYearLbl").innerText = curYear;
+
+    if (barInst) barInst.destroy();
+    barInst = new Chart(document.getElementById("barChart"), {
+      type: "bar",
+      data: {
+        labels: ["J","F","M","A","M","J","J","O","S","O","N","D"],
+        datasets: [{ data: yData.scans, backgroundColor: "#0b2545", borderRadius: 6 }]
+      },
+      options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
     });
-    document.querySelector('#flipCamera').addEventListener('click', async () => {
-      if (!cameraStarted) { statusText.textContent = 'Kamera hadapan/belakang bergantung pada pelayar'; return; }
-      statusText.textContent = 'Untuk tukar kamera, tutup imbasan dan buka semula';
+
+    if (donutInst) donutInst.destroy();
+    donutInst = new Chart(document.getElementById("donutChart"), {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(state.origins),
+        datasets: [{ data: Object.values(state.origins), backgroundColor: ["#0b2545","#e0a426","#10b981","#6366f1"] }]
+      },
+      options: { plugins: { legend: { position: "bottom" } } }
     });
-    const target = document.querySelector('#target');
-    target.addEventListener('targetFound', () => {
-      statusText.textContent = 'Penanda dijumpai · Sejarah dipaparkan';
-      document.querySelector('.sheet-copy').textContent = 'Masjid ini dibina pada 1960-an dan dirasmikan pada 14 Mei 1971.';
-    });
-    target.addEventListener('targetLost', () => {
-      statusText.textContent = 'Penanda hilang · Halakan semula kamera';
-      document.querySelector('.sheet-copy').textContent = 'Halakan kamera ke imej penanda untuk melihat kisah tempat ini.';
-    });
-    scene.addEventListener('arError', () => { statusText.textContent = 'AR gagal dimulakan · Semak HTTPS dan izin kamera'; });
-  </script>
+  }
+
+  function exportCSV() {
+    const m = ["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ogo","Sep","Okt","Nov","Dis"];
+    let csv = `Bulan,Imbasan_AR_${curYear}\n`;
+    m.forEach((mo, i) => csv += `${mo},${state.years[curYear].scans[i]}\n`);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `Laporan_Pelancongan_Kajang_${curYear}.csv`;
+    a.click();
+  }
+
+  function resetData() {
+    if (!confirm("Reset semula data demo?")) return;
+    state = structuredClone(INIT_STATE);
+    save();
+  }
+
+  function switchTab(id, el) {
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    document.getElementById("pane-" + id).classList.add("active");
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    el.classList.add("active");
+    if (id === "stats") renderStats();
+  }
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function renderAll() {
+    document.getElementById("headerStamps").innerText = `Cop: ${state.stamps.length}/3`;
+    renderBiz();
+    renderCoupons();
+    if (document.getElementById("pane-stats").classList.contains("active")) renderStats();
+  }
+
+  renderAll();
+</script>
 </body>
 </html>
